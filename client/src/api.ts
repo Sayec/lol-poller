@@ -1,4 +1,7 @@
-const API_BASE = 'http://localhost:3001/api';
+// Używamy localhost podczas pisania kodu, a adresu Google Cloud na produkcji (np. Vercel)
+const API_BASE = import.meta.env.DEV
+    ? 'http://localhost:3001/api'
+    : 'http://34.132.192.219:3001/api';
 
 export interface RankedEntry {
     queueType: string;
