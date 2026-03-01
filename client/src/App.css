@@ -1,0 +1,92 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #0a0e1a;
+}
+
+.app-header {
+  background: rgba(10, 14, 30, 0.9);
+  border-bottom: 1px solid rgba(200, 155, 60, 0.15);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #c89b3c 0%, #785a28 100%);
+  border-radius: 12px;
+  color: #0a0e1a;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #c89b3c 0%, #f0d68a 50%, #c89b3c 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.app-subtitle {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(232, 230, 227, 0.4);
+}
+
+.app-main {
+  flex: 1;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.watchlist-section {
+  margin-top: 2.5rem;
+}
+
+.app-footer {
+  text-align: center;
+  padding: 1.5rem;
+  border-top: 1px solid rgba(200, 155, 60, 0.1);
+  color: rgba(232, 230, 227, 0.3);
+  font-size: 0.8rem;
+}
+
+.app-footer a {
+  color: #c89b3c;
+  text-decoration: none;
+}
+
+.app-footer a:hover {
+  text-decoration: underline;
+}
+
+.disclaimer {
+  margin-top: 0.5rem;
+  font-size: 0.65rem;
+  color: rgba(232, 230, 227, 0.2);
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}

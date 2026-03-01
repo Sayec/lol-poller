@@ -1,0 +1,257 @@
+.player-card {
+    position: relative;
+    overflow: hidden;
+    background: rgba(10, 14, 30, 0.75);
+    border: 1px solid;
+    border-radius: 16px;
+    padding: 1.25rem;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s ease;
+}
+
+.player-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.card-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    pointer-events: none;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    border: 2px solid rgba(200, 155, 60, 0.35);
+    flex-shrink: 0;
+}
+
+.card-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-name {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e8e6e3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.card-tag {
+    color: rgba(200, 155, 60, 0.5);
+    font-weight: 400;
+    margin-left: 0.15rem;
+}
+
+.card-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.2rem;
+}
+
+.card-platform {
+    font-size: 0.7rem;
+    background: rgba(200, 155, 60, 0.15);
+    color: rgba(200, 155, 60, 0.7);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.card-level {
+    font-size: 0.7rem;
+    color: rgba(232, 230, 227, 0.4);
+}
+
+.in-game-badge {
+    margin-top: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    background: rgba(46, 204, 113, 0.1);
+    color: #2ecc71;
+    border: 1px solid rgba(46, 204, 113, 0.25);
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    width: fit-content;
+}
+
+.pulse-dot {
+    width: 6px;
+    height: 6px;
+    background-color: #2ecc71;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7);
+    animation: pulse-green 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+}
+
+@keyframes pulse-green {
+    to {
+        box-shadow: 0 0 0 6px rgba(46, 204, 113, 0);
+    }
+}
+
+.in-game-text strong {
+    font-weight: 700;
+}
+
+.remove-btn {
+    background: rgba(231, 76, 60, 0.1);
+    border: 1px solid rgba(231, 76, 60, 0.2);
+    color: rgba(231, 76, 60, 0.6);
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.remove-btn:hover {
+    background: rgba(231, 76, 60, 0.25);
+    color: #e74c3c;
+    border-color: rgba(231, 76, 60, 0.5);
+}
+
+.card-ranks {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.rank-display {
+    background: rgba(15, 20, 40, 0.6);
+    border: 1px solid;
+    border-radius: 10px;
+    padding: 0.6rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.rank-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(200, 155, 60, 0.5);
+    font-weight: 600;
+}
+
+.rank-tier-text {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.rank-lp-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rank-lp-text {
+    font-size: 0.85rem;
+    color: rgba(232, 230, 227, 0.7);
+    font-weight: 500;
+}
+
+.lp-change {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.lp-change.lp-up {
+    color: #2ecc71;
+    background: rgba(46, 204, 113, 0.12);
+}
+
+.lp-change.lp-down {
+    color: #e74c3c;
+    background: rgba(231, 76, 60, 0.12);
+}
+
+.rank-stats {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+}
+
+.wins {
+    color: #2ecc71;
+}
+
+.losses {
+    color: #e74c3c;
+}
+
+.winrate {
+    color: rgba(232, 230, 227, 0.5);
+}
+
+.winrate-bar {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    margin-top: 0.25rem;
+    overflow: hidden;
+}
+
+.winrate-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+}
+
+.no-rank {
+    text-align: center;
+    padding: 0.75rem;
+}
+
+.no-rank-text {
+    color: rgba(232, 230, 227, 0.35);
+    font-size: 0.9rem;
+    font-style: italic;
+}
+
+.card-footer {
+    margin-top: 0.75rem;
+    display: flex;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 1;
+}
+
+.update-time {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    color: rgba(232, 230, 227, 0.3);
+}

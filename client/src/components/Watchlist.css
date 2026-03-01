@@ -1,0 +1,101 @@
+.watchlist {
+    margin-top: 0.5rem;
+}
+
+.watchlist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.watchlist-title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #e8e6e3;
+}
+
+.watchlist-count {
+    background: rgba(200, 155, 60, 0.2);
+    color: #c89b3c;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 20px;
+}
+
+.watchlist-hint {
+    font-size: 0.75rem;
+    color: rgba(232, 230, 227, 0.3);
+}
+
+.watchlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+/* Empty state */
+.watchlist-empty {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: rgba(10, 14, 30, 0.5);
+    border: 1px dashed rgba(200, 155, 60, 0.2);
+    border-radius: 16px;
+}
+
+.empty-icon {
+    color: rgba(200, 155, 60, 0.25);
+    margin-bottom: 0.75rem;
+}
+
+.watchlist-empty h3 {
+    margin: 0 0 0.5rem;
+    color: rgba(232, 230, 227, 0.6);
+    font-size: 1.1rem;
+}
+
+.watchlist-empty p {
+    margin: 0;
+    color: rgba(232, 230, 227, 0.3);
+    font-size: 0.9rem;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* Loading state */
+.watchlist-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 3rem;
+    color: rgba(232, 230, 227, 0.4);
+}
+
+.loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(200, 155, 60, 0.2);
+    border-top-color: #c89b3c;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 640px) {
+    .watchlist-grid {
+        grid-template-columns: 1fr;
+    }
+}
