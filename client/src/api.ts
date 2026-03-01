@@ -1,7 +1,7 @@
-// Używamy localhost podczas pisania kodu, a adresu Google Cloud na produkcji (np. Vercel)
+// Używamy localhost podczas pisania kodu, a lokalnego "/api" na Vercelu (Vercel zarządza proxy)
 const API_BASE = import.meta.env.DEV
     ? 'http://localhost:3001/api'
-    : 'http://34.132.192.219:3001/api';
+    : '/api';
 
 export interface RankedEntry {
     queueType: string;
