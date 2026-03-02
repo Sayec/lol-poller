@@ -28,6 +28,20 @@ const PLATFORM_LABELS: Record<string, string> = {
     tw2: 'TW', vn2: 'VN',
 };
 
+// Convert tier + rank + LP into a single absolute LP number for comparison
+const TIER_ORDER: Record<string, number> = {
+    IRON: 0, BRONZE: 1, SILVER: 2, GOLD: 3,
+    PLATINUM: 4, EMERALD: 5, DIAMOND: 6,
+    MASTER: 7, GRANDMASTER: 8, CHALLENGER: 9,
+};
+const RANK_ORDER: Record<string, number> = { IV: 0, III: 1, II: 2, I: 3 };
+
+function toAbsoluteLP(tier: string, rank: string, lp: number): number {
+    const tierValue = (TIER_ORDER[tier] ?? 0) * 400; // 4 divisions × 100 LP each
+    const rankValue = (RANK_ORDER[rank] ?? 0) * 100;
+    return tierValue + rankValue + lp;
+}
+
 // Compute LP diff between current ranked entry and yesterday's snapshot
 function getLpChange(
     entry: { queueType: string; leaguePoints: number; tier: string; rank: string },
@@ -38,11 +52,9 @@ function getLpChange(
     const today = new Date().toISOString().slice(0, 10);
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
-    // Find yesterday's snapshot for this queue
     const yesterdaySnap = snapshots.find(
         (s) => s.date === yesterday && s.queueType === entry.queueType
     );
-    // If no yesterday snapshot, try today's (first reading of the day)
     const todaySnap = snapshots.find(
         (s) => s.date === today && s.queueType === entry.queueType
     );
@@ -50,11 +62,11 @@ function getLpChange(
     const compareSnap = yesterdaySnap || todaySnap;
     if (!compareSnap) return null;
 
-    // Simple LP diff (doesn't account for tier changes, just raw LP)
-    const lpDiff = entry.leaguePoints - compareSnap.leaguePoints;
-    const gamesDiff = 0; // We could compute this too
+    const currentAbsLP = toAbsoluteLP(entry.tier, entry.rank, entry.leaguePoints);
+    const snapAbsLP = toAbsoluteLP(compareSnap.tier, compareSnap.rank, compareSnap.leaguePoints);
+    const lpDiff = currentAbsLP - snapAbsLP;
+    const gamesDiff = 0;
 
-    // If the snapshot is from today and it's the same value, no change to show
     if (!yesterdaySnap && lpDiff === 0) return null;
 
     return { lpDiff, gamesDiff };
