@@ -5,6 +5,7 @@ interface PlayerCardProps {
     player: PlayerData;
     onRemove?: (puuid: string) => void;
     showRemove?: boolean;
+    onClick?: (player: PlayerData) => void;
 }
 
 const TIER_COLORS: Record<string, string> = {
@@ -59,7 +60,7 @@ function getLpChange(
     return { lpDiff, gamesDiff };
 }
 
-export default function PlayerCard({ player, onRemove, showRemove = true }: PlayerCardProps) {
+export default function PlayerCard({ player, onRemove, showRemove = true, onClick }: PlayerCardProps) {
     const soloQueue = player.ranked.find((r) => r.queueType === 'RANKED_SOLO_5x5');
     const flexQueue = player.ranked.find((r) => r.queueType === 'RANKED_FLEX_SR');
     const primaryRank = soloQueue || flexQueue || null;
@@ -69,7 +70,11 @@ export default function PlayerCard({ player, onRemove, showRemove = true }: Play
     const timeAgo = getTimeAgo(lastUpdated);
 
     return (
-        <div className="player-card" style={{ borderColor: `${tierColor}40` }}>
+        <div
+            className={`player-card ${onClick ? 'clickable' : ''}`}
+            style={{ borderColor: `${tierColor}40` }}
+            onClick={() => onClick?.(player)}
+        >
             <div className="card-glow" style={{ background: `radial-gradient(ellipse at top, ${tierColor}15, transparent 70%)` }} />
 
             <div className="card-header">
@@ -99,7 +104,10 @@ export default function PlayerCard({ player, onRemove, showRemove = true }: Play
                 {showRemove && onRemove && (
                     <button
                         className="remove-btn"
-                        onClick={() => onRemove(player.puuid)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onRemove(player.puuid);
+                        }}
                         title="Usuń z obserwowanych"
                     >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

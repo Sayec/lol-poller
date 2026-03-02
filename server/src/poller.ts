@@ -1,5 +1,5 @@
 import { getAll, updatePlayer } from './watchlist.js';
-import { refreshPlayerData, checkPlayerGameStatus } from './riotApi.js';
+import { refreshPlayerData, checkPlayerGameStatus, getPlayerMatchHistory } from './riotApi.js';
 import type { PlayerData, DailySnapshot } from './types.js';
 
 // Per-player state tracking
@@ -83,8 +83,16 @@ async function pollPlayer(player: PlayerData): Promise<void> {
 
         if (state.wasInGame) {
             // Player was in game, now they're not — game just ended!
-            console.log(`[Poller] 🏁 ${tag} skończył grę — odświeżam rangę!`);
+            console.log(`[Poller] 🏁 ${tag} skończył grę — odświeżam rangę i historię meczów!`);
             state.wasInGame = false;
+
+            // Refresh match history right after game ends
+            try {
+                await getPlayerMatchHistory(player.puuid, player.platform, 5, true);
+                console.log(`[Poller] 📜 Historia meczów zaktualizowana dla ${tag}`);
+            } catch (mhErr: any) {
+                console.error(`[Poller] Warning: Failed to refresh match history for ${tag}: ${mhErr.message}`);
+            }
         }
 
         // Step 2: Refresh ranked data

@@ -10,9 +10,10 @@ import './SearchBar.css';
 interface SearchBarProps {
     onWatch: (player: PlayerData) => void;
     watchedPuuids: Set<string>;
+    onPlayerClick?: (player: PlayerData) => void;
 }
 
-export default function SearchBar({ onWatch, watchedPuuids }: SearchBarProps) {
+export default function SearchBar({ onWatch, watchedPuuids, onPlayerClick }: SearchBarProps) {
     const [name, setName] = useState('');
     const [tag, setTag] = useState('');
     const [platform, setPlatform] = useState('euw1');
@@ -133,7 +134,10 @@ export default function SearchBar({ onWatch, watchedPuuids }: SearchBarProps) {
 
             {result && (
                 <div className="search-result">
-                    <div className="result-card">
+                    <div
+                        className={`result-card ${onPlayerClick ? 'clickable' : ''}`}
+                        onClick={() => onPlayerClick?.(result)}
+                    >
                         <div className="result-hero">
                             <img
                                 className="result-icon"
@@ -149,7 +153,10 @@ export default function SearchBar({ onWatch, watchedPuuids }: SearchBarProps) {
                             </div>
                             <button
                                 className={`watch-btn ${watchedPuuids.has(result.puuid) ? 'watched' : ''}`}
-                                onClick={() => onWatch(result)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onWatch(result);
+                                }}
                                 disabled={watchedPuuids.has(result.puuid)}
                             >
                                 {watchedPuuids.has(result.puuid) ? (

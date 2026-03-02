@@ -7,11 +7,13 @@ import {
   removeFromWatchlist,
   type PlayerData,
 } from './api';
+import MatchHistoryModal from './components/MatchHistoryModal';
 import './App.css';
 
 function App() {
   const [watchlist, setWatchlist] = useState<PlayerData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedPlayer, setSelectedPlayer] = useState<PlayerData | null>(null);
 
   const fetchWatchlist = useCallback(async () => {
     try {
@@ -70,16 +72,28 @@ function App() {
       </header>
 
       <main className="app-main">
-        <SearchBar onWatch={handleWatch} watchedPuuids={watchedPuuids} />
+        <SearchBar
+          onWatch={handleWatch}
+          watchedPuuids={watchedPuuids}
+          onPlayerClick={setSelectedPlayer}
+        />
 
         <section className="watchlist-section">
           <Watchlist
             players={watchlist}
             onRemove={handleRemove}
             loading={loading}
+            onPlayerClick={setSelectedPlayer}
           />
         </section>
       </main>
+
+      {selectedPlayer && (
+        <MatchHistoryModal
+          player={selectedPlayer}
+          onClose={() => setSelectedPlayer(null)}
+        />
+      )}
 
       <footer className="app-footer">
         <p>

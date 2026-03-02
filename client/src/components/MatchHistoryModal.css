@@ -1,0 +1,245 @@
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-content {
+    background: #1e1e24;
+    border: 1px solid #333;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #333;
+    background: #25252c;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+.modal-header .highlight {
+    color: #ffd700;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    color: #888;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    color: #fff;
+    background: #333;
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.match-loading,
+.match-error,
+.match-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: #aaa;
+    gap: 12px;
+    text-align: center;
+}
+
+.match-loading .spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #333;
+    border-top-color: #ffd700;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.match-error {
+    color: #e74c3c;
+}
+
+.match-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.match-item {
+    display: flex;
+    align-items: center;
+    background: #25252c;
+    border-radius: 8px;
+    padding: 12px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.match-item:hover {
+    transform: translateX(4px);
+}
+
+.match-result-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+}
+
+.match-item.win {
+    background: linear-gradient(90deg, rgba(46, 204, 113, 0.1) 0%, transparent 40%);
+    border: 1px solid rgba(46, 204, 113, 0.2);
+}
+
+.match-item.win .match-result-indicator {
+    background: #2ecc71;
+}
+
+.match-item.win .match-result-text {
+    color: #2ecc71;
+}
+
+.match-item.loss {
+    background: linear-gradient(90deg, rgba(231, 76, 60, 0.1) 0%, transparent 40%);
+    border: 1px solid rgba(231, 76, 60, 0.2);
+}
+
+.match-item.loss .match-result-indicator {
+    background: #e74c3c;
+}
+
+.match-item.loss .match-result-text {
+    color: #e74c3c;
+}
+
+.match-champion {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 140px;
+}
+
+.match-champion img {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #333;
+}
+
+.match-item.win .match-champion img {
+    border-color: rgba(46, 204, 113, 0.5);
+}
+
+.match-item.loss .match-champion img {
+    border-color: rgba(231, 76, 60, 0.5);
+}
+
+.match-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.champion-name {
+    font-weight: 600;
+    color: #fff;
+    font-size: 1.05rem;
+}
+
+.match-time {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.match-kda {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.kda-stats {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #e2e8f0;
+    letter-spacing: 0.5px;
+}
+
+.kda-stats .deaths {
+    color: #e74c3c;
+}
+
+.kda-ratio {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 2px;
+}
+
+.match-result-text {
+    font-weight: 700;
+    font-size: 1.1rem;
+    width: 100px;
+    text-align: right;
+}

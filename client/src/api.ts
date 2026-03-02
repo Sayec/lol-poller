@@ -88,3 +88,29 @@ export async function removeFromWatchlist(puuid: string): Promise<PlayerData[]> 
     if (!res.ok) throw new Error('Failed to remove from watchlist');
     return res.json();
 }
+
+export interface MatchData {
+    matchId: string;
+    championId: number;
+    championName: string;
+    kills: number;
+    deaths: number;
+    assists: number;
+    win: boolean;
+    gameCreation: number;
+    gameDuration: number;
+    gameMode: string;
+}
+
+export async function getPlayerMatches(platform: string, puuid: string, count: number = 5): Promise<MatchData[]> {
+    const res = await fetch(`${API_BASE}/matches/${encodeURIComponent(platform)}/${encodeURIComponent(puuid)}?count=${count}`);
+    if (!res.ok) {
+        let errorMsg = 'Failed to fetch match history';
+        try {
+            const errData = await res.json();
+            if (errData.error) errorMsg = errData.error;
+        } catch (e) { }
+        throw new Error(errorMsg);
+    }
+    return res.json();
+}

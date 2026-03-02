@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { getFullPlayerData } from './riotApi.js';
+import { getFullPlayerData, getPlayerMatchHistory } from './riotApi.js';
 import * as watchlist from './watchlist.js';
 import { startPolling } from './poller.js';
 import { PLATFORMS } from './types.js';
@@ -67,6 +67,28 @@ app.delete('/api/watchlist/:puuid', (req, res) => {
     const { puuid } = req.params;
     const updated = watchlist.removePlayer(puuid);
     res.json(updated);
+});
+
+// Get player match history
+app.get('/api/matches/:platform/:puuid', async (req, res) => {
+    const { platform, puuid } = req.params;
+
+    // Parse count from query parameter, default to 5, max 10
+    let count = 5;
+    if (req.query.count) {
+        const parsed = parseInt(req.query.count as string, 10);
+        if (!isNaN(parsed) && parsed > 0) {
+            count = Math.min(parsed, 10); // cap at 10 to avoid excessive API usage
+        }
+    }
+
+    try {
+        const matches = await getPlayerMatchHistory(puuid, platform, count);
+        res.json(matches);
+    } catch (err: any) {
+        console.error(`[Matches] Error fetching history for ${puuid}: ${err.message}`);
+        res.status(err.message.includes('404') ? 404 : 500).json({ error: err.message });
+    }
 });
 
 // --- Start ---

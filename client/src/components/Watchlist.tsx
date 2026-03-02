@@ -6,9 +6,10 @@ interface WatchlistProps {
     players: PlayerData[];
     onRemove: (puuid: string) => void;
     loading: boolean;
+    onPlayerClick?: (player: PlayerData) => void;
 }
 
-export default function Watchlist({ players, onRemove, loading }: WatchlistProps) {
+export default function Watchlist({ players, onRemove, loading, onPlayerClick }: WatchlistProps) {
     if (loading) {
         return (
             <div className="watchlist-loading">
@@ -52,6 +53,7 @@ export default function Watchlist({ players, onRemove, loading }: WatchlistProps
                         key={player.puuid}
                         player={player}
                         onRemove={onRemove}
+                        onClick={onPlayerClick}
                         showRemove
                     />
                 ))}

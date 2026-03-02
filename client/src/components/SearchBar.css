@@ -153,6 +153,16 @@
     border-radius: 14px;
     backdrop-filter: blur(12px);
     overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.result-card.clickable {
+    cursor: pointer;
+}
+
+.result-card.clickable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 /* Result Hero - top bar with icon, name, and button */
