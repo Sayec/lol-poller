@@ -59,7 +59,7 @@ function getLpChange(
         (s) => s.date === today && s.queueType === entry.queueType
     );
 
-    const compareSnap = yesterdaySnap || todaySnap;
+    const compareSnap = todaySnap || yesterdaySnap;
     if (!compareSnap) return null;
 
     const currentAbsLP = toAbsoluteLP(entry.tier, entry.rank, entry.leaguePoints);
