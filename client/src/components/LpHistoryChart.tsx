@@ -176,7 +176,7 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
                             {/* Tooltip */}
                             <g className="lp-chart-tooltip">
                                 <rect
-                                    x={Math.min(xOf(i) - 44, svgW - 92)}
+                                    x={Math.max(padL, Math.min(xOf(i) - 44, svgW - 92))}
                                     y={yOf(p.absLP) - 38}
                                     width={88}
                                     height={30}
@@ -186,7 +186,7 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
                                     strokeWidth="1"
                                 />
                                 <text
-                                    x={Math.min(xOf(i), svgW - 48)}
+                                    x={Math.max(padL, Math.min(xOf(i) - 44, svgW - 92)) + 44}
                                     y={yOf(p.absLP) - 24}
                                     textAnchor="middle"
                                     fill="#ffd700"
@@ -196,7 +196,7 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
                                     {formatAbsLP(p.absLP)}
                                 </text>
                                 <text
-                                    x={Math.min(xOf(i), svgW - 48)}
+                                    x={Math.max(padL, Math.min(xOf(i) - 44, svgW - 92)) + 44}
                                     y={yOf(p.absLP) - 13}
                                     textAnchor="middle"
                                     fill="rgba(255,255,255,0.5)"
