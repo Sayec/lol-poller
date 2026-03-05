@@ -1,0 +1,85 @@
+.lp-chart-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 220px;
+}
+
+.lp-chart-loading,
+.lp-chart-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #888;
+    text-align: center;
+    padding: 24px 16px;
+}
+
+.lp-chart-loading .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid #333;
+    border-top-color: #ffd700;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.lp-chart-empty svg {
+    color: rgba(255, 215, 0, 0.3);
+}
+
+.lp-chart-empty p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #aaa;
+    font-weight: 500;
+}
+
+.lp-chart-empty span {
+    font-size: 0.75rem;
+    color: #666;
+    line-height: 1.4;
+}
+
+.lp-chart-title {
+    margin: 0 0 10px 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: rgba(255, 215, 0, 0.6);
+}
+
+.lp-chart-svg-wrap {
+    flex: 1;
+    overflow: hidden;
+}
+
+.lp-chart-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+/* Tooltip: hidden by default, shown on hover via group */
+.lp-chart-tooltip {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.lp-chart-point-group:hover .lp-chart-tooltip {
+    opacity: 1;
+}
+
+.lp-chart-point-group:hover .lp-chart-dot {
+    r: 6;
+}
+
+.lp-chart-dot {
+    transition: r 0.15s ease;
+}

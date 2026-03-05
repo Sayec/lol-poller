@@ -114,3 +114,9 @@ export async function getPlayerMatches(platform: string, puuid: string, count: n
     }
     return res.json();
 }
+
+export async function getLpHistory(puuid: string): Promise<DailySnapshot[]> {
+    const res = await fetch(`${API_BASE}/lp-history/${encodeURIComponent(puuid)}`);
+    if (!res.ok) throw new Error('Failed to fetch LP history');
+    return res.json();
+}

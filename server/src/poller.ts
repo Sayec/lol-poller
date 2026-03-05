@@ -19,18 +19,15 @@ function getTodayDate(): string {
     return new Date().toISOString().slice(0, 10);
 }
 
-function getYesterdayDate(): string {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    return d.toISOString().slice(0, 10);
-}
-
 function recordDailySnapshots(player: PlayerData): DailySnapshot[] {
     const today = getTodayDate();
-    const yesterday = getYesterdayDate();
     const existing = player.dailySnapshots || [];
 
-    const cleaned = existing.filter((s) => s.date === today || s.date === yesterday);
+    // Keep last 7 days (rolling window)
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 6);
+    const cutoffDate = cutoff.toISOString().slice(0, 10);
+    const cleaned = existing.filter((s) => s.date >= cutoffDate);
 
     for (const entry of player.ranked) {
         const hasToday = cleaned.some(

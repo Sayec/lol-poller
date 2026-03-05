@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getPlayerMatches, type PlayerData, type MatchData } from '../api';
+import { getPlayerMatches, getLpHistory, type PlayerData, type MatchData, type DailySnapshot } from '../api';
+import LpHistoryChart from './LpHistoryChart';
 import './MatchHistoryModal.css';
 
 interface MatchHistoryModalProps {
@@ -12,11 +13,16 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
+    const [lpHistory, setLpHistory] = useState<DailySnapshot[]>([]);
+    const [lpLoading, setLpLoading] = useState(true);
+
     useEffect(() => {
         let isMounted = true;
         setLoading(true);
         setError('');
+        setLpLoading(true);
 
+        // Fetch match history
         getPlayerMatches(player.platform, player.puuid, 5)
             .then(data => {
                 if (isMounted) {
@@ -29,6 +35,18 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
                     setError(err.message || 'Nie udało się pobrać historii meczów.');
                     setLoading(false);
                 }
+            });
+
+        // Fetch LP history (daily snapshots from watchlist)
+        getLpHistory(player.puuid)
+            .then(data => {
+                if (isMounted) {
+                    setLpHistory(data);
+                    setLpLoading(false);
+                }
+            })
+            .catch(() => {
+                if (isMounted) setLpLoading(false);
             });
 
         return () => {
@@ -50,7 +68,7 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
             <div className="modal-content" onClick={e => e.stopPropagation()}>
                 <div className="modal-header">
                     <h2>
-                        Ostatnie mecze: <span className="highlight">{player.gameName}</span>#{player.tagLine}
+                        <span className="highlight">{player.gameName}</span>#{player.tagLine}
                     </h2>
                     <button className="close-btn" onClick={onClose} aria-label="Zamknij">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -61,65 +79,78 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
                 </div>
 
                 <div className="modal-body">
-                    {loading ? (
-                        <div className="match-loading">
-                            <div className="spinner" />
-                            <span>Pobieranie historii (do 5 meczów)...</span>
-                        </div>
-                    ) : error ? (
-                        <div className="match-error">
-                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="15" y1="9" x2="9" y2="15" />
-                                <line x1="9" y1="9" x2="15" y2="15" />
-                            </svg>
-                            {error}
-                        </div>
-                    ) : matches.length === 0 ? (
-                        <div className="match-empty">Brak rozegranych meczów w ostatnim czasie.</div>
-                    ) : (
-                        <div className="match-list">
-                            {matches.map(match => {
-                                const kdaRatio = match.deaths === 0
-                                    ? 'Perfect'
-                                    : ((match.kills + match.assists) / match.deaths).toFixed(2);
+                    <div className="modal-columns">
+                        {/* Left: Match history */}
+                        <div className="modal-panel">
+                            <h3 className="panel-title">Ostatnie mecze</h3>
+                            {loading ? (
+                                <div className="match-loading">
+                                    <div className="spinner" />
+                                    <span>Pobieranie historii (do 5 meczów)...</span>
+                                </div>
+                            ) : error ? (
+                                <div className="match-error">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="15" y1="9" x2="9" y2="15" />
+                                        <line x1="9" y1="9" x2="15" y2="15" />
+                                    </svg>
+                                    {error}
+                                </div>
+                            ) : matches.length === 0 ? (
+                                <div className="match-empty">Brak rozegranych meczów w ostatnim czasie.</div>
+                            ) : (
+                                <div className="match-list">
+                                    {matches.map(match => {
+                                        const kdaRatio = match.deaths === 0
+                                            ? 'Perfect'
+                                            : ((match.kills + match.assists) / match.deaths).toFixed(2);
 
-                                const timeAgo = getTimeAgo(match.gameCreation);
+                                        const timeAgo = getTimeAgo(match.gameCreation);
 
-                                return (
-                                    <div key={match.matchId} className={`match-item ${match.win ? 'win' : 'loss'}`}>
-                                        <div className="match-result-indicator" />
+                                        return (
+                                            <div key={match.matchId} className={`match-item ${match.win ? 'win' : 'loss'}`}>
+                                                <div className="match-result-indicator" />
 
-                                        <div className="match-champion">
-                                            <img
-                                                src={`https://ddragon.leagueoflegends.com/cdn/14.4.1/img/champion/${match.championName}.png`}
-                                                alt={match.championName}
-                                                onError={(e) => {
-                                                    // Fallback if champion image is not found (sometimes Ddragon names differ slightly)
-                                                    (e.target as HTMLImageElement).src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="%23333"><rect width="48" height="48"/></svg>';
-                                                }}
-                                            />
-                                            <div className="match-info">
-                                                <span className="champion-name">{match.championName}</span>
-                                                <span className="match-time">{timeAgo}</span>
+                                                <div className="match-champion">
+                                                    <img
+                                                        src={`https://ddragon.leagueoflegends.com/cdn/14.4.1/img/champion/${match.championName}.png`}
+                                                        alt={match.championName}
+                                                        onError={(e) => {
+                                                            (e.target as HTMLImageElement).src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="%23333"><rect width="48" height="48"/></svg>';
+                                                        }}
+                                                    />
+                                                    <div className="match-info">
+                                                        <span className="champion-name">{match.championName}</span>
+                                                        <span className="match-time">{timeAgo}</span>
+                                                    </div>
+                                                </div>
+
+                                                <div className="match-kda">
+                                                    <span className="kda-stats">
+                                                        {match.kills} / <span className="deaths">{match.deaths}</span> / {match.assists}
+                                                    </span>
+                                                    <span className="kda-ratio">{kdaRatio} KDA</span>
+                                                </div>
+
+                                                <div className="match-result-text">
+                                                    {match.win ? 'Zwycięstwo' : 'Porażka'}
+                                                </div>
                                             </div>
-                                        </div>
-
-                                        <div className="match-kda">
-                                            <span className="kda-stats">
-                                                {match.kills} / <span className="deaths">{match.deaths}</span> / {match.assists}
-                                            </span>
-                                            <span className="kda-ratio">{kdaRatio} KDA</span>
-                                        </div>
-
-                                        <div className="match-result-text">
-                                            {match.win ? 'Zwycięstwo' : 'Porażka'}
-                                        </div>
-                                    </div>
-                                );
-                            })}
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
-                    )}
+
+                        {/* Right: LP history chart */}
+                        <div className="modal-panel">
+                            <h3 className="panel-title lp-panel-title">Historia LP — ostatnie 7 dni</h3>
+                            <div className="modal-panel-chart">
+                                <LpHistoryChart snapshots={lpHistory} loading={lpLoading} />
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -69,6 +69,14 @@ app.delete('/api/watchlist/:puuid', (req, res) => {
     res.json(updated);
 });
 
+// Get LP history (daily snapshots) for a watchlist player
+app.get('/api/lp-history/:puuid', (req, res) => {
+    const { puuid } = req.params;
+    const players = watchlist.getAll();
+    const player = players.find((p) => p.puuid === puuid);
+    res.json(player?.dailySnapshots || []);
+});
+
 // Get player match history
 app.get('/api/matches/:platform/:puuid', async (req, res) => {
     const { platform, puuid } = req.params;
