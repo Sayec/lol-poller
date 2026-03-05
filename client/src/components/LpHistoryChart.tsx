@@ -59,7 +59,7 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
         );
     }
 
-    if (filtered.length < 2) {
+    if (filtered.length < 1) {
         return (
             <div className="lp-chart-container lp-chart-empty" style={{ flex: 1 }}>
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
