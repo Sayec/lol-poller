@@ -46,6 +46,34 @@ function formatSnapshotLabel(snap: DailySnapshot): string {
     return `${snap.tier} ${snap.rank} ${snap.leaguePoints} LP`;
 }
 
+const TIER_SHORT_NAMES: Record<number, string> = {
+    0: 'I', 1: 'B', 2: 'S', 3: 'G', 4: 'P', 5: 'E', 6: 'D',
+    7: 'M', 8: 'GM', 9: 'C'
+};
+
+const RANK_SHORT_NAMES: Record<number, string> = {
+    0: '4', 1: '3', 2: '2', 3: '1' // IV, III, II, I -> 4, 3, 2, 1
+};
+
+function formatAbsoluteLP(absLP: number): string {
+    const clampedLP = Math.max(0, absLP);
+    const tierIdx = Math.floor(clampedLP / 400);
+
+    if (tierIdx >= 7) {
+        const lp = Math.round(clampedLP - (tierIdx * 400));
+        return `${TIER_SHORT_NAMES[Math.min(tierIdx, 9)] || 'C'} ${lp}`;
+    }
+
+    const remainderAfterTier = clampedLP - (tierIdx * 400);
+    const rankIdx = Math.floor(remainderAfterTier / 100);
+    const lp = Math.round(remainderAfterTier - (rankIdx * 100));
+
+    const tierStr = TIER_SHORT_NAMES[tierIdx] || '?';
+    const rankStr = RANK_SHORT_NAMES[Math.min(Math.max(rankIdx, 0), 3)] || '?';
+
+    return `${tierStr}${rankStr} ${lp}`;
+}
+
 export default function LpHistoryChart({ snapshots, loading, currentRanked, queueType = 'RANKED_SOLO_5x5' }: LpHistoryChartProps) {
     // Note: title is rendered by the parent (MatchHistoryModal) for alignment
     const today = new Date().toISOString().slice(0, 10);
@@ -127,7 +155,7 @@ export default function LpHistoryChart({ snapshots, loading, currentRanked, queu
     // SVG dimensions
     const svgW = 340;
     const svgH = 200;
-    const padL = 8;
+    const padL = 44;
     const padR = 8;
     const padT = 16;
     const padB = 32; // room for x-axis labels
@@ -169,6 +197,15 @@ export default function LpHistoryChart({ snapshots, loading, currentRanked, queu
                     {/* Grid lines */}
                     {gridValues.map((v, idx) => (
                         <g key={idx}>
+                            <text
+                                x={padL - 6}
+                                y={yOf(v) + 3}
+                                textAnchor="end"
+                                fill="rgba(255,255,255,0.4)"
+                                fontSize="9"
+                            >
+                                {formatAbsoluteLP(v)}
+                            </text>
                             <line
                                 x1={padL}
                                 y1={yOf(v)}
