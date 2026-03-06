@@ -1,9 +1,10 @@
-import type { DailySnapshot } from '../api';
+import type { DailySnapshot, RankedEntry } from '../api';
 import './LpHistoryChart.css';
 
 interface LpHistoryChartProps {
     snapshots: DailySnapshot[];
     loading: boolean;
+    currentRanked?: RankedEntry;   // live current LP for today's data point
     queueType?: string;
 }
 
@@ -28,6 +29,14 @@ function formatDateLabel(dateStr: string): string {
     return `${parseInt(day, 10)}.${parseInt(month, 10).toString().padStart(2, '0')}`;
 }
 
+/** Shift a YYYY-MM-DD date back by 1 day. Used because snapshots are recorded
+ *  at the start of day D, so they represent the LP at the end of day D-1. */
+function shiftDateBack(dateStr: string): string {
+    const d = new Date(dateStr + 'T12:00:00'); // noon avoids any DST issues
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().slice(0, 10);
+}
+
 function formatSnapshotLabel(snap: DailySnapshot): string {
     const tierIdx = TIER_ORDER[snap.tier] ?? 0;
     if (tierIdx >= 7) {
@@ -37,7 +46,7 @@ function formatSnapshotLabel(snap: DailySnapshot): string {
     return `${snap.tier} ${snap.rank} ${snap.leaguePoints} LP`;
 }
 
-export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED_SOLO_5x5' }: LpHistoryChartProps) {
+export default function LpHistoryChart({ snapshots, loading, currentRanked, queueType = 'RANKED_SOLO_5x5' }: LpHistoryChartProps) {
     // Note: title is rendered by the parent (MatchHistoryModal) for alignment
     const today = new Date().toISOString().slice(0, 10);
 
@@ -54,7 +63,8 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
         );
     }
 
-    if (filtered.length < 1) {
+    const hasAnyData = filtered.length >= 1 || currentRanked != null;
+    if (!hasAnyData) {
         return (
             <div className="lp-chart-container lp-chart-empty" style={{ flex: 1 }}>
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -66,15 +76,46 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
         );
     }
 
-    // Build chart data
-    const points = filtered.map(s => ({
-        date: s.date,
-        label: formatDateLabel(s.date),
-        absLP: toAbsoluteLP(s.tier, s.rank, s.leaguePoints),
-        isToday: s.date === today,
-        tooltipLabel: formatSnapshotLabel(s),
-        snap: s,
-    }));
+    // Build chart data.
+    // Snapshots are taken at the start of day D, so they represent LP at end of D-1.
+    // We shift display dates back by 1 day so the timeline is accurate.
+    const points: Array<{
+        date: string;
+        label: string;
+        absLP: number;
+        isToday: boolean;
+        tooltipLabel: string;
+    }> = filtered.map(s => {
+        const displayDate = shiftDateBack(s.date);
+        return {
+            date: displayDate,
+            label: formatDateLabel(displayDate),
+            absLP: toAbsoluteLP(s.tier, s.rank, s.leaguePoints),
+            isToday: false, // historical snapshots are never "today"
+            tooltipLabel: formatSnapshotLabel(s),
+        };
+    });
+
+    // Add live "today" point from current ranked data (actual current LP)
+    if (currentRanked) {
+        const tierIdx = TIER_ORDER[currentRanked.tier] ?? 0;
+        const liveLabel = tierIdx >= 7
+            ? `${currentRanked.tier} ${currentRanked.leaguePoints} LP`
+            : `${currentRanked.tier} ${currentRanked.rank} ${currentRanked.leaguePoints} LP`;
+        // Only add today if not already present (avoid duplicate key)
+        if (!points.some(p => p.date === today)) {
+            points.push({
+                date: today,
+                label: formatDateLabel(today),
+                absLP: toAbsoluteLP(currentRanked.tier, currentRanked.rank, currentRanked.leaguePoints),
+                isToday: true,
+                tooltipLabel: liveLabel,
+            });
+        }
+    }
+
+    // Sort by date ascending
+    points.sort((a, b) => a.date.localeCompare(b.date));
 
     const minLP = Math.min(...points.map(p => p.absLP));
     const maxLP = Math.max(...points.map(p => p.absLP));

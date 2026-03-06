@@ -147,7 +147,11 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
                         <div className="modal-panel">
                             <h3 className="panel-title lp-panel-title">Historia LP — ostatnie 7 dni</h3>
                             <div className="modal-panel-chart">
-                                <LpHistoryChart snapshots={lpHistory} loading={lpLoading} />
+                                <LpHistoryChart
+                                    snapshots={lpHistory}
+                                    loading={lpLoading}
+                                    currentRanked={player.ranked.find(r => r.queueType === 'RANKED_SOLO_5x5') ?? player.ranked[0]}
+                                />
                             </div>
                         </div>
                     </div>
