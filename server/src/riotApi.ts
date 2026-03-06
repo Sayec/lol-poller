@@ -136,12 +136,13 @@ export async function checkPlayerGameStatus(puuid: string, platformKey: string):
 
             const championId = participant?.championId;
             const championName = championId ? getChampionName(championId) : undefined;
+            const startTime = data.gameStartTime || Date.now(); // default to now if API omits it
 
             return {
                 inGame: true,
                 championId,
                 championName,
-                gameStartTime: data.gameStartTime,
+                gameStartTime: startTime,
             };
         }
 

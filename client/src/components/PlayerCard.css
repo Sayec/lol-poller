@@ -119,6 +119,13 @@
     font-weight: 700;
 }
 
+.in-game-timer {
+    margin-left: 6px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 500;
+}
+
 .remove-btn {
     background: rgba(231, 76, 60, 0.1);
     border: 1px solid rgba(231, 76, 60, 0.2);

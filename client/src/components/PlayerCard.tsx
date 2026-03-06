@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import type { PlayerData, DailySnapshot } from '../api';
 import { useDDragonVersion, profileIconUrl } from '../DDragonVersionContext';
 import './PlayerCard.css';
@@ -43,6 +44,15 @@ function toAbsoluteLP(tier: string, rank: string, lp: number): number {
     return tierValue + rankValue + lp;
 }
 
+// Utility to format ms into MM:SS
+function formatElapsed(elapsedMs: number): string {
+    if (elapsedMs < 0) return '00:00'; // match hasn't technically started yet
+    const totalSecs = Math.floor(elapsedMs / 1000);
+    const m = Math.floor(totalSecs / 60);
+    const s = totalSecs % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
 // Compute LP diff between current ranked entry and yesterday's snapshot
 function getLpChange(
     entry: { queueType: string; leaguePoints: number; tier: string; rank: string },
@@ -71,6 +81,19 @@ function getLpChange(
     if (!yesterdaySnap && lpDiff === 0) return null;
 
     return { lpDiff, gamesDiff };
+}
+
+function GameTimer({ startTime }: { startTime: number }) {
+    const [elapsed, setElapsed] = useState(Date.now() - startTime);
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            setElapsed(Date.now() - startTime);
+        }, 1000);
+        return () => clearInterval(intervalId);
+    }, [startTime]);
+
+    return <span className="in-game-timer">({formatElapsed(elapsed)})</span>;
 }
 
 export default function PlayerCard({ player, onRemove, showRemove = true, onClick }: PlayerCardProps) {
@@ -111,6 +134,9 @@ export default function PlayerCard({ player, onRemove, showRemove = true, onClic
                             <span className="pulse-dot"></span>
                             <span className="in-game-text">
                                 W grze: <strong>{player.inGameChampionName || 'Champion'}</strong>
+                                {player.inGameStartTime && (
+                                    <> <GameTimer startTime={player.inGameStartTime} /></>
+                                )}
                             </span>
                         </div>
                     )}

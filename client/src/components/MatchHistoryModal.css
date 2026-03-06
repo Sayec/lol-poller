@@ -224,6 +224,19 @@
     color: #e74c3c;
 }
 
+.match-item.remake {
+    background: linear-gradient(90deg, rgba(136, 136, 136, 0.1) 0%, transparent 40%);
+    border: 1px solid rgba(136, 136, 136, 0.2);
+}
+
+.match-item.remake .match-result-indicator {
+    background: #888;
+}
+
+.match-item.remake .match-result-text {
+    color: #888;
+}
+
 .match-champion {
     display: flex;
     align-items: center;
@@ -246,6 +259,10 @@
     border-color: rgba(231, 76, 60, 0.5);
 }
 
+.match-item.remake .match-champion img {
+    border-color: rgba(136, 136, 136, 0.5);
+}
+
 .match-info {
     display: flex;
     flex-direction: column;
@@ -260,6 +277,12 @@
 .match-time {
     font-size: 0.8rem;
     color: #888;
+}
+
+.match-duration {
+    font-size: 0.75rem;
+    color: #666;
+    margin-top: -2px;
 }
 
 .match-kda {

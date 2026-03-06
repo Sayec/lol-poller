@@ -4,6 +4,12 @@ import { useDDragonVersion, championIconUrl } from '../DDragonVersionContext';
 import LpHistoryChart from './LpHistoryChart';
 import './MatchHistoryModal.css';
 
+function formatGameDuration(seconds: number): string {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}m ${s}s`;
+}
+
 interface MatchHistoryModalProps {
     player: PlayerData;
     onClose: () => void;
@@ -109,9 +115,14 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
                                             : ((match.kills + match.assists) / match.deaths).toFixed(2);
 
                                         const timeAgo = getTimeAgo(match.gameCreation);
+                                        const matchDuration = formatGameDuration(match.gameDuration);
+                                        const isRemake = match.gameDuration < 300;
+
+                                        const matchStatusClass = isRemake ? 'remake' : (match.win ? 'win' : 'loss');
+                                        const matchResultText = isRemake ? 'Remake' : (match.win ? 'Zwycięstwo' : 'Porażka');
 
                                         return (
-                                            <div key={match.matchId} className={`match-item ${match.win ? 'win' : 'loss'}`}>
+                                            <div key={match.matchId} className={`match-item ${matchStatusClass}`}>
                                                 <div className="match-result-indicator" />
 
                                                 <div className="match-champion">
@@ -125,6 +136,7 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
                                                     <div className="match-info">
                                                         <span className="champion-name">{match.championName}</span>
                                                         <span className="match-time">{timeAgo}</span>
+                                                        <span className="match-duration">{matchDuration}</span>
                                                     </div>
                                                 </div>
 
@@ -136,7 +148,7 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
                                                 </div>
 
                                                 <div className="match-result-text">
-                                                    {match.win ? 'Zwycięstwo' : 'Porażka'}
+                                                    {matchResultText}
                                                 </div>
                                             </div>
                                         );
