@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { getFullPlayerData, getPlayerMatchHistory } from './riotApi.js';
+import { getFullPlayerData, getPlayerMatchHistory, latestDDragonVersion } from './riotApi.js';
 import * as watchlist from './watchlist.js';
 import { startPolling } from './poller.js';
 import { PLATFORMS } from './types.js';
@@ -13,6 +13,11 @@ app.use(cors());
 app.use(express.json());
 
 // --- Routes ---
+
+// Get current Data Dragon (CDN) version
+app.get('/api/ddragon-version', (_req, res) => {
+    res.json(latestDDragonVersion);
+});
 
 // Get available platforms/regions
 app.get('/api/platforms', (_req, res) => {

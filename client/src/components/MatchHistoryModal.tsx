@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getPlayerMatches, getLpHistory, type PlayerData, type MatchData, type DailySnapshot } from '../api';
+import { useDDragonVersion, championIconUrl } from '../DDragonVersionContext';
 import LpHistoryChart from './LpHistoryChart';
 import './MatchHistoryModal.css';
 
@@ -9,6 +10,7 @@ interface MatchHistoryModalProps {
 }
 
 export default function MatchHistoryModal({ player, onClose }: MatchHistoryModalProps) {
+    const ddVersion = useDDragonVersion();
     const [matches, setMatches] = useState<MatchData[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -114,7 +116,7 @@ export default function MatchHistoryModal({ player, onClose }: MatchHistoryModal
 
                                                 <div className="match-champion">
                                                     <img
-                                                        src={`https://ddragon.leagueoflegends.com/cdn/14.4.1/img/champion/${match.championName}.png`}
+                                                        src={championIconUrl(ddVersion, match.championName)}
                                                         alt={match.championName}
                                                         onError={(e) => {
                                                             (e.target as HTMLImageElement).src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="%23333"><rect width="48" height="48"/></svg>';

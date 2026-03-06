@@ -50,6 +50,12 @@ export async function getPlatforms(): Promise<PlatformOption[]> {
     return res.json();
 }
 
+export async function fetchDDragonVersion(): Promise<string> {
+    const res = await fetch(`${API_BASE}/ddragon-version`);
+    if (!res.ok) return '15.1.1';
+    return res.json();
+}
+
 export async function searchPlayer(
     name: string,
     tag: string,

@@ -1,4 +1,5 @@
 import type { PlayerData, DailySnapshot } from '../api';
+import { useDDragonVersion, profileIconUrl } from '../DDragonVersionContext';
 import './PlayerCard.css';
 
 interface PlayerCardProps {
@@ -73,6 +74,7 @@ function getLpChange(
 }
 
 export default function PlayerCard({ player, onRemove, showRemove = true, onClick }: PlayerCardProps) {
+    const ddVersion = useDDragonVersion();
     const soloQueue = player.ranked.find((r) => r.queueType === 'RANKED_SOLO_5x5');
     const flexQueue = player.ranked.find((r) => r.queueType === 'RANKED_FLEX_SR');
     const primaryRank = soloQueue || flexQueue || null;
@@ -92,7 +94,7 @@ export default function PlayerCard({ player, onRemove, showRemove = true, onClic
             <div className="card-header">
                 <img
                     className="card-icon"
-                    src={`https://ddragon.leagueoflegends.com/cdn/14.4.1/img/profileicon/${player.profileIconId}.png`}
+                    src={profileIconUrl(ddVersion, player.profileIconId)}
                     alt="Profile Icon"
                 />
                 <div className="card-identity">

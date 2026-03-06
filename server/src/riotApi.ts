@@ -4,22 +4,23 @@ const API_KEY = process.env.RIOT_API_KEY!;
 
 // Champion ID to name mapping — loaded from Data Dragon on startup
 let championMap: Record<number, string> = {};
+export let latestDDragonVersion = '15.1.1'; // updated on startup
 
 async function loadChampionMap(): Promise<void> {
     try {
         const versionsRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
         const versions: string[] = await versionsRes.json();
-        const latestVersion = versions[0];
+        latestDDragonVersion = versions[0];
 
         const champRes = await fetch(
-            `https://ddragon.leagueoflegends.com/cdn/${latestVersion}/data/en_US/champion.json`
+            `https://ddragon.leagueoflegends.com/cdn/${latestDDragonVersion}/data/en_US/champion.json`
         );
         const champData = await champRes.json();
 
         for (const champ of Object.values(champData.data) as any[]) {
             championMap[Number(champ.key)] = champ.id;
         }
-        console.log(`[RiotAPI] Loaded ${Object.keys(championMap).length} champions (patch ${latestVersion})`);
+        console.log(`[RiotAPI] Loaded ${Object.keys(championMap).length} champions (patch ${latestDDragonVersion})`);
     } catch (err) {
         console.error('[RiotAPI] Failed to load champion map:', err);
     }
