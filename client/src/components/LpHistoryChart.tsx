@@ -15,8 +15,10 @@ const TIER_ORDER: Record<string, number> = {
 const RANK_ORDER: Record<string, number> = { IV: 0, III: 1, II: 2, I: 3 };
 
 function toAbsoluteLP(tier: string, rank: string, lp: number): number {
-    const tierValue = (TIER_ORDER[tier] ?? 0) * 400;
-    const rankValue = (RANK_ORDER[rank] ?? 0) * 100;
+    const tierIdx = TIER_ORDER[tier] ?? 0;
+    const tierValue = tierIdx * 400;
+    // Master+ has no rank divisions — LP can exceed 100
+    const rankValue = tierIdx >= 7 ? 0 : (RANK_ORDER[rank] ?? 0) * 100;
     return tierValue + rankValue + lp;
 }
 
@@ -26,20 +28,13 @@ function formatDateLabel(dateStr: string): string {
     return `${parseInt(day, 10)}.${parseInt(month, 10).toString().padStart(2, '0')}`;
 }
 
-function formatAbsLP(absLP: number): string {
-    const tier = Math.floor(absLP / 400);
-    const remainder = absLP % 400;
-    const rank = Math.floor(remainder / 100);
-    const lp = remainder % 100;
-
-    const tierNames = ['IRON', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'EMERALD', 'DIAMOND', 'MASTER', 'GRANDMASTER', 'CHALLENGER'];
-    const rankNames = ['IV', 'III', 'II', 'I'];
-
-    if (tier >= 7) {
+function formatSnapshotLabel(snap: DailySnapshot): string {
+    const tierIdx = TIER_ORDER[snap.tier] ?? 0;
+    if (tierIdx >= 7) {
         // Master+ — no rank divisions
-        return `${tierNames[tier]} ${lp} LP`;
+        return `${snap.tier} ${snap.leaguePoints} LP`;
     }
-    return `${tierNames[tier]} ${rankNames[rank]} ${lp} LP`;
+    return `${snap.tier} ${snap.rank} ${snap.leaguePoints} LP`;
 }
 
 export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED_SOLO_5x5' }: LpHistoryChartProps) {
@@ -77,6 +72,7 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
         label: formatDateLabel(s.date),
         absLP: toAbsoluteLP(s.tier, s.rank, s.leaguePoints),
         isToday: s.date === today,
+        tooltipLabel: formatSnapshotLabel(s),
         snap: s,
     }));
 
@@ -193,7 +189,7 @@ export default function LpHistoryChart({ snapshots, loading, queueType = 'RANKED
                                     fontSize="9"
                                     fontWeight="700"
                                 >
-                                    {formatAbsLP(p.absLP)}
+                                    {p.tooltipLabel}
                                 </text>
                                 <text
                                     x={Math.max(padL, Math.min(xOf(i) - 44, svgW - 92)) + 44}
