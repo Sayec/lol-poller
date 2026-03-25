@@ -39,8 +39,10 @@ const TIER_ORDER: Record<string, number> = {
 const RANK_ORDER: Record<string, number> = { IV: 0, III: 1, II: 2, I: 3 };
 
 function toAbsoluteLP(tier: string, rank: string, lp: number): number {
-    const tierValue = (TIER_ORDER[tier] ?? 0) * 400; // 4 divisions × 100 LP each
-    const rankValue = (RANK_ORDER[rank] ?? 0) * 100;
+    const tierIdx = TIER_ORDER[tier] ?? 0;
+    const tierValue = tierIdx * 400;
+    // Master+ (idx >= 7) has no rank divisions — LP accumulates without subdivision
+    const rankValue = tierIdx >= 7 ? 0 : (RANK_ORDER[rank] ?? 0) * 100;
     return tierValue + rankValue + lp;
 }
 
